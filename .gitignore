@@ -1,0 +1,5 @@
+*.exe
+*.o
+*.gch
+tests/.build/
+_reference_1B/
