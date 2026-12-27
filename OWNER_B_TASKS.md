@@ -215,12 +215,33 @@ Target: under 700 ops for 100, under 5500 for 500.
 4. `valgrind --leak-check=full` on 500 numbers for each sorter: 0 leaks, 0 errors.
 5. Fill the table below.
 
+1000 random runs per cell, no KO and no leak anywhere:
+
 | Sorter | n=5 avg/max | n=100 avg/max | n=500 avg/max |
 | --- | --- | --- | --- |
-| small | | | |
-| radix | | | |
-| chunk | | | |
-| insertion | | | |
+| small | 7 / 10 | 1456 / 1728 | 32287 / 35102 |
+| radix | 24 / 25 | 1084 / 1084 | 6784 / 6784 |
+| chunk | 13 / 16 | 602 / 655 | 5242 / 5479 |
+| insertion | 7 / 12 | 537 / 650 | 4447 / 5161 |
+
+Nearly sorted (sorted plus 10 neighbour swaps, 200 runs) and reversed, average ops:
+
+| Sorter | near n=100 | near n=500 | reversed n=100 | reversed n=500 |
+| --- | --- | --- | --- | --- |
+| small | 211 | 1013 | 293 | 1493 |
+| radix | 1084 | 6784 | 1084 | 6784 |
+| chunk | 324 | 1572 | 500 | 3603 |
+| insertion | 181 | 866 | 299 | 1499 |
+
+Chunk width (3.B step 2), average ops on random input:
+
+| Width | n=100 | n=500 |
+| --- | --- | --- |
+| 2 × isqrt(n) | 618 | 5470 |
+| 3 × isqrt(n) | 602 | 5245 |
+| 4 × isqrt(n) | 634 | 5428 |
+
+3 wins at both sizes. A fixed-width sweep (n=100: 14 to 36, n=500: 40 to 100) bottoms out at 26 to 30 and 60 to 70, so `3 * isqrt(n)` is already at the minimum. Narrow chunks make too many trips through a, and wide ones leave b too disordered to pull back cheaply.
 
 ---
 
@@ -231,6 +252,6 @@ Target: under 700 ops for 100, under 5500 for 500.
 | 0 | | | |
 | 1.B | 2026-12-11 | ALL PASSED (0 failure(s)) | valgrind not installed on this machine, only the harness's own leak counter was checked |
 | 2.B | 2026-12-11 | all OK, no KO | small: 120 perms of 5 max 10 ops. radix: n=100 1084 ops, n=500 6784 ops (50 runs each, same count every run). Run with `sh tests/b_stage2.sh` |
-| 3.B | | | |
-| 4.B | | | |
-| 5.B | | | |
+| 3.B | 2026-12-28 | all OK, no KO | chunk: n=100 avg 602 max 655, n=500 avg 5242 max 5479 (1000 runs each). Plan said about 570 and 5000, so it is a little above. Width 3 beats 2 and 4. Pull-back recomputes the max index after the first `pa` |
+| 4.B | 2026-12-28 | all OK, no KO | insertion: n=100 avg 537 max 650, n=500 avg 4447 max 5161. Under the 700 / 5500 targets. The optional `rb` for lower-half values saves about 580 ops at n=500 (5025 without it, 4449 with it) |
+| 5.B | 2026-12-28 | no KO, no leak | `sh tests/b_stage5.sh` (92 rows). Sizes 0 to 6, 100, 500 x 1000 random runs, near-sorted, reversed, sorted: all OK. valgrind 3.22 in WSL (distro UbuntuVg): 0 errors, 0 leaks for every sorter at n=500 and for the 1.B harness. norminette: all of `strategies/` OK |

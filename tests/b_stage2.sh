@@ -16,7 +16,8 @@ if [ -f strategies/sort_insertion.c ]; then
 fi
 # shellcheck disable=SC2086
 $CC -Wall -Wextra -Werror -Iincludes $DEFS core/*.c strategies/*.c \
-	tests/b_stub.c tests/b_bench.c -o tests/.build/b_bench || exit 1
+	tests/b_stub.c tests/b_bench.c -Wl,--wrap=malloc -Wl,--wrap=free \
+	-o tests/.build/b_bench || exit 1
 BIN=./tests/.build/b_bench
 FAIL=0
 

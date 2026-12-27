@@ -1,12 +1,40 @@
 /* Member B in-process bench (one process = thousands of runs).
 ** Usage: b_bench <sorter> perms <n>        every order of n (n <= 8)
 **        b_bench <sorter> rand <n> <runs>  random shuffles of 0..n-1
-** Prints: "<sorter> <mode> n=.. runs=.. avg=.. max=.. ko=..".
-** Exit code 1 when any run is KO.
+**        b_bench <sorter> near <n> <runs>  sorted + 10 neighbour swaps
+**        b_bench <sorter> rev <n>          reversed (n-1..0)
+**        b_bench <sorter> sorted <n>       already sorted
+** Prints: "<sorter> <mode> n=.. runs=.. avg=.. max=.. ko=.. leaks=..".
+** Exit code 1 when any run is KO or leaks memory.
+** Leak counting needs -Wl,--wrap=malloc -Wl,--wrap=free (the script adds
+** it). Without it, build with -DNO_WRAP and leaks always reads 0.
 */
 #include "push_swap.h"
 #include <stdio.h>
 #include <string.h>
+
+static long	g_live = 0;
+#ifndef NO_WRAP
+void	*__real_malloc(size_t size);
+void	__real_free(void *p);
+
+void	*__wrap_malloc(size_t size)
+{
+	void	*p;
+
+	p = __real_malloc(size);
+	if (p)
+		g_live++;
+	return (p);
+}
+
+void	__wrap_free(void *p)
+{
+	if (p)
+		g_live--;
+	__real_free(p);
+}
+#endif
 
 typedef struct s_acc
 {
@@ -101,6 +129,48 @@ static void	shuffle(int *p, int n, unsigned long long *seed)
 	}
 }
 
+static unsigned long long	next_rand(unsigned long long *seed)
+{
+	*seed = *seed * 6364136223846793005ULL + 1442695040888963407ULL;
+	return (*seed >> 33);
+}
+
+/* Identity order, then 10 swaps of neighbours at random places. */
+static void	nearly_sorted(int *p, int n, unsigned long long *seed)
+{
+	int	i;
+	int	k;
+	int	t;
+
+	i = 0;
+	while (i < n)
+	{
+		p[i] = i;
+		i++;
+	}
+	k = 0;
+	while (n > 1 && k < 10)
+	{
+		i = (int)(next_rand(seed) % (unsigned long long)(n - 1));
+		t = p[i];
+		p[i] = p[i + 1];
+		p[i + 1] = t;
+		k++;
+	}
+}
+
+static void	reversed(int *p, int n)
+{
+	int	i;
+
+	i = 0;
+	while (i < n)
+	{
+		p[i] = n - 1 - i;
+		i++;
+	}
+}
+
 int	main(int argc, char **argv)
 {
 	t_sorter			sorter;
@@ -108,6 +178,7 @@ int	main(int argc, char **argv)
 	int					*p;
 	int					n;
 	long				runs;
+	long				base;
 	unsigned long long	seed;
 
 	sorter = NULL;
@@ -126,11 +197,27 @@ int	main(int argc, char **argv)
 	seed = 42;
 	for (int i = 0; i < n; i++)
 		p[i] = i;
+	base = g_live;
 	if (strcmp(argv[2], "perms") == 0)
 	{
 		do
 			run_one(sorter, p, n, &acc);
 		while (next_perm(p, n));
+	}
+	else if (strcmp(argv[2], "rev") == 0)
+	{
+		reversed(p, n);
+		run_one(sorter, p, n, &acc);
+	}
+	else if (strcmp(argv[2], "sorted") == 0)
+		run_one(sorter, p, n, &acc);
+	else if (strcmp(argv[2], "near") == 0)
+	{
+		while (runs-- > 0)
+		{
+			nearly_sorted(p, n, &seed);
+			run_one(sorter, p, n, &acc);
+		}
 	}
 	else
 	{
@@ -140,8 +227,9 @@ int	main(int argc, char **argv)
 			run_one(sorter, p, n, &acc);
 		}
 	}
-	printf("%s %s n=%d runs=%ld avg=%ld max=%d ko=%ld\n", argv[1], argv[2],
-		n, acc.runs, acc.total / acc.runs, acc.max, acc.ko);
+	base = g_live - base;
+	printf("%s %s n=%d runs=%ld avg=%ld max=%d ko=%ld leaks=%ld\n", argv[1],
+		argv[2], n, acc.runs, acc.total / acc.runs, acc.max, acc.ko, base);
 	free(p);
-	return (acc.ko != 0);
+	return (acc.ko != 0 || base != 0);
 }
