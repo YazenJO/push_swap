@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                       :::      ::::::::    */
+/*   push_swap.h                                       :+:      :+:    :+:    */
+/*                                                   +:+ +:+         +:+      */
+/*   By: yabusher <yazenbilal2005@gmail.com>       #+#  +:+       +#+         */
+/*                                               +#+#+#+#+#+   +#+            */
+/*   Created: 2026/12/21 20:04:04 by yabusher         #+#    #+#              */
+/*   Updated: 2026/12/31 17:19:43 by yabusher        ###   ########.fr        */
+/*                                                                            */
+/* ************************************************************************** */
+
 #ifndef PUSH_SWAP_H
 # define PUSH_SWAP_H
 
@@ -95,6 +107,7 @@ void		put_str_fd(const char *s, int fd);
 void		put_error(void);
 
 /* core/parse.c, core/parse_utils.c */
+int			scan_numbers(char *arg, int *dst, int pos);
 int			parse_input(int argc, char **argv, t_input *in);
 void		free_input(t_input *in);
 
@@ -105,7 +118,7 @@ void		log_free(t_log *log);
 void		emit(t_ps *ps, t_op op);
 
 /* engine/output.c */
-void		print_log(const t_log *log);
+int			print_log(const t_log *log);
 
 /* engine/disorder.c */
 void		measure_disorder(t_input *in);

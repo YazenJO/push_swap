@@ -3,3 +3,6 @@
 *.gch
 tests/.build/
 _reference_1B/
+obj/
+/push_swap
+docs/

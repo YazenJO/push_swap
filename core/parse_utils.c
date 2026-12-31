@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "push_swap.h"
+#include <limits.h>
 
 static int	read_sign(char **s)
 {
@@ -26,11 +27,11 @@ static int	read_sign(char **s)
 	return (sign);
 }
 
-int	read_int(char **s, int *out)
+static int	read_int(char **s, int *out)
 {
-	long	val;
-	int		sign;
-	int		digits;
+	long long	val;
+	int			sign;
+	int			digits;
 
 	val = 0;
 	digits = 0;
@@ -72,4 +73,11 @@ int	scan_numbers(char *arg, int *dst, int pos)
 	if (count == 0)
 		return (-1);
 	return (count);
+}
+
+void	free_input(t_input *in)
+{
+	free(in->ranks);
+	in->ranks = NULL;
+	in->n = 0;
 }

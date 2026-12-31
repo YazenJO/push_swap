@@ -12,10 +12,25 @@
 
 #include "push_swap.h"
 
+static int	run(t_input *in)
+{
+	t_log	log;
+	int		ok;
+
+	log_init(&log);
+	measure_disorder(in);
+	ok = solve(in, &log);
+	if (ok)
+		ok = print_log(&log);
+	if (ok && in->bench)
+		print_bench(in, &log);
+	log_free(&log);
+	return (ok);
+}
+
 int	main(int argc, char **argv)
 {
 	t_input	in;
-	t_log	log;
 	int		ok;
 
 	if (!parse_input(argc, argv, &in))
@@ -27,15 +42,12 @@ int	main(int argc, char **argv)
 		return (0);
 	if (in.strat == STRAT_NONE)
 		in.strat = STRAT_ADAPTIVE;
-	log_init(&log);
-	ok = solve(&in, &log);
-	if (ok)
-		ok = print_log(&log);
+	ok = run(&in);
+	free_input(&in);
 	if (!ok)
+	{
 		put_error();
-	log_free(&log);
-	free(in.ranks);
-	if (!ok)
 		return (1);
+	}
 	return (0);
 }
