@@ -90,6 +90,8 @@ Complexity here means the number of push_swap operations. The stacks and the oth
 
 The longest increasing subsequence (LIS) of `a` is already in the right order, so those numbers stay. The others go to `b`. Then, at each step, the program computes the cost of putting each number of `b` in its place in `a`, and moves the cheapest one. Rotations in the same direction are shared with `rr` and `rrr`.
 
+To find the LIS, `a` is read as a circle starting from its smallest number. Going from the last number to the first, the program computes how many numbers can stay if the sequence starts there. One more pass from the smallest number then picks one number for each length. This takes O(n²) comparisons but no operations.
+
 There are at most n insertions, and each one needs at most about n rotations, so the worst case is O(n²).
 
 **Why this one:** it is short in practice, because sorted parts of the input cost nothing and both stacks rotate together.

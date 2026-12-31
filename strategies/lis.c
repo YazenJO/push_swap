@@ -12,98 +12,83 @@
 
 #include "push_swap.h"
 
-static void	lis_seq(const t_stack *a, int *seq)
+/*
+** longest[i] = how many numbers can stay in A if we start from seq[i].
+** We go from the end, so every answer after i is already known.
+*/
+static void	fill_longest(const int *seq, int *longest, int n)
 {
-	int	imin;
-	int	k;
+	int	i;
+	int	j;
 
-	imin = st_index_of_min(a);
-	k = 0;
-	while (k < a->size)
+	i = n - 1;
+	while (i >= 0)
 	{
-		seq[k] = st_at(a, (imin + k) % a->size);
-		k++;
-	}
-}
-
-static void	lis_fill(const int *seq, int *len, int *prev, int n)
-{
-	int	k;
-	int	p;
-
-	k = 0;
-	while (k < n)
-	{
-		len[k] = 1;
-		prev[k] = -1;
-		p = 0;
-		while (p < k)
+		longest[i] = 1;
+		j = i + 1;
+		while (j < n)
 		{
-			if (seq[p] < seq[k] && len[p] + 1 > len[k])
-			{
-				len[k] = len[p] + 1;
-				prev[k] = p;
-			}
-			p++;
+			if (seq[j] > seq[i] && longest[j] + 1 > longest[i])
+				longest[i] = longest[j] + 1;
+			j++;
 		}
-		k++;
+		i--;
 	}
 }
 
-static int	lis_best(const int *len, int n)
+/*
+** Walk once from the smallest number and keep one number for each length:
+** longest[0], then longest[0] - 1, ... down to 1.
+*/
+static void	mark_kept(const int *seq, const int *longest, int *keep, int n)
 {
-	int	k;
-	int	best;
+	int	i;
+	int	need;
+	int	last;
 
-	if (n <= 0)
-		return (-1);
-	best = 0;
-	k = 1;
-	while (k < n)
+	need = longest[0];
+	last = -1;
+	i = 0;
+	while (i < n)
 	{
-		if (len[k] > len[best])
-			best = k;
-		k++;
+		keep[seq[i]] = (longest[i] == need && seq[i] > last);
+		if (keep[seq[i]])
+		{
+			last = seq[i];
+			need--;
+		}
+		i++;
 	}
-	return (best);
 }
 
-static int	lis_mark(const int *seq, const int *prev, int k, int *keep)
-{
-	int	count;
-
-	count = 0;
-	while (k >= 0)
-	{
-		keep[seq[k]] = 1;
-		count++;
-		k = prev[k];
-	}
-	return (count);
-}
-
+/*
+** Returns keep[rank] = 1 if this rank stays in A, 0 if it goes to B.
+** seq is stack A read from its smallest number, so the longest increasing
+** sequence always starts at seq[0].
+*/
 int	*lis_keep(const t_stack *a, int *kept)
 {
 	int	*keep;
-	int	*w;
-	int	n;
+	int	*seq;
+	int	*longest;
+	int	min;
 	int	i;
 
-	n = a->size;
-	keep = malloc(sizeof(int) * (n + 1));
-	w = malloc(sizeof(int) * 3 * (n + 1));
-	if (!keep || !w)
-	{
-		free(keep);
-		free(w);
-		return (NULL);
-	}
+	keep = malloc(sizeof(int) * a->size);
+	seq = malloc(sizeof(int) * a->size * 2);
+	if (!keep || !seq)
+		return (free(keep), free(seq), NULL);
+	longest = seq + a->size;
+	min = st_index_of_min(a);
 	i = 0;
-	while (i <= n)
-		keep[i++] = 0;
-	lis_seq(a, w);
-	lis_fill(w, w + n, w + 2 * n, n);
-	*kept = lis_mark(w, w + 2 * n, lis_best(w + n, n), keep);
-	free(w);
+	while (i < a->size)
+	{
+		seq[i] = st_at(a, (min + i) % a->size);
+		i++;
+	}
+	fill_longest(seq, longest, a->size);
+	mark_kept(seq, longest, keep, a->size);
+	*kept = longest[0];
+	free(seq);
 	return (keep);
 }
