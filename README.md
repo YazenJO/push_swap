@@ -6,12 +6,13 @@
 
 `push_swap` sorts a list of integers using two stacks, `a` and `b`, and only 11 allowed operations. The program prints the operations it chose, one per line. The goal is to print as few as possible.
 
-| Operation | Effect |
-| --- | --- |
-| `sa` `sb` `ss` | Swap the top two numbers of `a`, of `b`, or of both |
-| `pa` `pb` | Move the top number of `b` to `a`, or of `a` to `b` |
-| `ra` `rb` `rr` | Rotate up: the top number goes to the bottom |
-| `rra` `rrb` `rrr` | Rotate down: the bottom number goes to the top |
+
+| Operation         | Effect                                              |
+| ----------------- | --------------------------------------------------- |
+| `sa` `sb` `ss`    | Swap the top two numbers of `a`, of `b`, or of both |
+| `pa` `pb`         | Move the top number of `b` to `a`, or of `a` to `b` |
+| `ra` `rb` `rr`    | Rotate up: the top number goes to the bottom        |
+| `rra` `rrb` `rrr` | Rotate down: the bottom number goes to the top      |
 
 At the start all the numbers are in `a`. At the end `a` must be sorted with the smallest number on top, and `b` must be empty.
 
@@ -40,13 +41,14 @@ ra
 sa
 ```
 
-| Flag | Effect |
-| --- | --- |
-| `--simple` | Force the insertion sort |
-| `--medium` | Force the chunk sort |
-| `--complex` | Force the radix sort |
-| `--adaptive` | Choose from the disorder of the input (default) |
-| `--bench` | Also print statistics on stderr; stdout does not change |
+
+| Flag         | Effect                                                  |
+| ------------ | ------------------------------------------------------- |
+| `--simple`   | Force the insertion sort                                |
+| `--medium`   | Force the chunk sort                                    |
+| `--complex`  | Force the radix sort                                    |
+| `--adaptive` | Choose from the disorder of the input (default)         |
+| `--bench`    | Also print statistics on stderr; stdout does not change |
 
 `--bench` prints the disorder, the strategy with its complexity, and the number of operations:
 
@@ -110,11 +112,12 @@ There are ⌈log₂ n⌉ passes of at most 2n operations, so the worst case is 2
 
 ### Adaptive: the default
 
-| Disorder | Guaranteed method | Bound |
-| --- | --- | --- |
-| Below 0.2 | Insertion | O(n²) |
-| From 0.2 to below 0.5 | Chunks | O(n√n) |
-| 0.5 and above | Radix | O(n log n) |
+
+| Disorder              | Guaranteed method | Bound      |
+| --------------------- | ----------------- | ---------- |
+| Below 0.2             | Insertion         | O(n²)     |
+| From 0.2 to below 0.5 | Chunks            | O(n√n)    |
+| 0.5 and above         | Radix             | O(n log n) |
 
 The guaranteed method runs on one copy of the stacks and the insertion sort on another. The shorter result is printed, so the output is never longer than the guaranteed method and the bound still holds. For 5 numbers or fewer, a dedicated small sort also competes.
 
@@ -124,12 +127,13 @@ The guaranteed method runs on one copy of the stacks and the insertion sort on a
 
 Average and maximum number of operations on 300 random inputs per size. Every output was checked and sorted the input.
 
-| Strategy | 5 numbers (avg / max) | 100 numbers (avg / max) | 500 numbers (avg / max) |
-| --- | --- | --- | --- |
-| Adaptive (default) | 6 / 9 | 529 / 645 | 4429 / 5077 |
-| Simple | 7 / 11 | 528 / 634 | 4428 / 4916 |
-| Medium | 12 / 16 | 578 / 625 | 5080 / 5313 |
-| Complex | 12 / 17 | 1005 / 1026 | 6729 / 6748 |
+
+| Strategy           | 5 numbers (avg / max) | 100 numbers (avg / max) | 500 numbers (avg / max) |
+| ------------------ | --------------------- | ----------------------- | ----------------------- |
+| Adaptive (default) | 6 / 9                 | 529 / 645               | 4429 / 5077             |
+| Simple             | 7 / 11                | 528 / 634               | 4428 / 4916             |
+| Medium             | 12 / 16               | 578 / 625               | 5080 / 5313             |
+| Complex            | 12 / 17               | 1005 / 1026             | 6729 / 6748             |
 
 Each row was measured on its own random inputs.
 
@@ -137,18 +141,20 @@ For the default mode, all 120 orders of 5 numbers were also tested: the maximum 
 
 ## Project structure
 
-| Folder | Content |
-| --- | --- |
-| `includes/` | Types and prototypes shared by the whole project |
-| `core/` | Parsing, stacks and the 11 operations |
-| `engine/` | `main`, operation log, disorder, optimizer, strategy choice, `--bench` |
-| `strategies/` | Move helpers and the sorting algorithms |
+
+| Folder        | Content                                                                |
+| ------------- | ---------------------------------------------------------------------- |
+| `includes/`   | Types and prototypes shared by the whole project                       |
+| `core/`       | Parsing, stacks and the 11 operations                                  |
+| `engine/`     | `main`, operation log, disorder, optimizer, strategy choice, `--bench` |
+| `strategies/` | Move helpers and the sorting algorithms                                |
 
 ## Contributions
 
-| Login | Responsible for |
-| --- | --- |
-| malquran | Input and engine: parsing, operation log, output, `main` |
+
+| Login    | Responsible for                                                                                                                           |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| malquran | Input and engine: parsing, operation log, output, `main`                                                                                  |
 | yabusher | Stacks, the 11 operations and the sorting strategies; completion of the engine (disorder, optimizer, `--bench`, `solve`) and the Makefile |
 
 ## Resources
@@ -164,6 +170,6 @@ For the default mode, all 120 orders of 5 numbers were also tested: the maximum 
 
 We used Claude (Anthropic) for these parts:
 
-- **Code:** the files in `strategies/`; `disorder.c`, `optimize.c`, `bench.c`, `solve.c` and changes to `main.c` in `engine/`; small fixes so the parser matches the shared header; the Makefile.
+- **Planning:** the team plan, and splitting the work into tasks.
 - **Testing:** test programs and scripts, and the measurements in the results table.
 - **Learning and documentation:** the explanation pages in `docs/`, step-by-step explanations of the algorithms, and this README.
