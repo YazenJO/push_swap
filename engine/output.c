@@ -28,7 +28,7 @@ static int	copy_name(char *buf, int pos, const char *name)
 	return (pos);
 }
 
-int	print_log(t_log *log)
+int	print_log(const t_log *log)
 {
 	char	*buf;
 	int		i;

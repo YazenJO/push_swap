@@ -121,9 +121,6 @@ int	parse_input(int argc, char **argv, t_input *in)
 	}
 	free(vals);
 	if (!ok)
-	{
-		free(in->ranks);
-		in->ranks = NULL;
-	}
+		free_input(in);
 	return (ok);
 }
